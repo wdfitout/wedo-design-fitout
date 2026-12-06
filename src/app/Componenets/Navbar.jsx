@@ -324,7 +324,7 @@ const Navbar = () => {
               <FaPhoneAlt
                 aria-hidden="true"
                 focusable="false"
-                className="text-sm"
+                className="text-sm text-[#ff0000]"
               />
 
               <span>+971 58 807 5603</span>
