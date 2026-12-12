@@ -197,7 +197,7 @@ const Navbar = () => {
   return (
     <nav
       aria-label="Primary navigation"
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 [&_svg]:!text-[#FFFF00] [&_img[src$="bars.svg"]]:[filter:brightness(0)_saturate(100%)_invert(100%)_sepia(100%)_saturate(10000%)] ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled || navbarOpen
           ? "bg-[#121212]/90 backdrop-blur-md shadow-md"
           : "bg-transparent"
