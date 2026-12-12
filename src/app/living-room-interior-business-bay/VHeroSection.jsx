@@ -47,7 +47,7 @@ const VHeroSection = () => {
 
           <div className="text-md leading-relaxed font-play space-y-4">
             <p>
-              Designing an elegant living room in the most popular part of Dubai requires the knowledge of style, luxury, and modern urban life. The apartments located in Business Bay are known for their luxury living styles, elegant sky-view apartments, and high-end design features, making it ideal for creating sophisticated interiors. <Link href="https://wedodesign.ae/" className="text-[#caa193] hover:underline transition-colors">
+              Designing an elegant living room in the most popular part of Dubai requires the knowledge of style, luxury, and modern urban life. The apartments located in Business Bay are known for their luxury living styles, elegant sky-view apartments, and high-end design features, making it ideal for creating sophisticated interiors. <Link href="https://wedointerior.ae/" className="text-[#caa193] hover:underline transition-colors">
                 WE DO Interior Design & Fitout
               </Link>, an experienced team of designing Luxury <b> Living Room Interiors in Dubai</b>, offers elegant and sophisticated living rooms.
             </p>
@@ -71,7 +71,7 @@ const VHeroSection = () => {
 
             <h2 className="text-[#caa193] text-2xl py-5 font-conthrax ">The Unique Appeal of Business Bay Living</h2>
             <p>
-              Business Bay delivers a blend of residential, commercial, and living style experiences, creating it one of Dubai’s most iconic locations. Crafting a <b> living room in Dubai </b> in this area needs attention to both sophistication and functionality. <Link href="https://wedodesign.ae/" className="text-[#caa193]  hover:underline transition-colors">
+              Business Bay delivers a blend of residential, commercial, and living style experiences, creating it one of Dubai’s most iconic locations. Crafting a <b> living room in Dubai </b> in this area needs attention to both sophistication and functionality. <Link href="https://wedointerior.ae/" className="text-[#caa193]  hover:underline transition-colors">
                Apartments in Business Bay
               </Link> often feature open space layouts, big windows, and peaceful views. Top <b> interior companies in business bay </b> give attention to elevating these features by designing <b> modern interiors in Business Bay </b> that maximize natural light and optimize space.
             </p>
@@ -147,7 +147,7 @@ const VHeroSection = () => {
             </p>
             <Image src="/images/Luxury interior design studio Dubai.png" alt="Luxury interior design studio Dubai" width={800} height={600} className="rounded-md w-full object-cover my-6" />
             <p>
-              At WE DO Interior Design & Fitout, we feel proud to be a <b>leading</b> <Link href="https://wedodesign.ae/" className="text-[#caa193]  hover:underline transition-colors">
+              At WE DO Interior Design & Fitout, we feel proud to be a <b>leading</b> <Link href="https://wedointerior.ae/" className="text-[#caa193]  hover:underline transition-colors">
                 interior design company Business Bay, Dubai.
               </Link>  Our experience and dedication to excellence have reputed us as one of the <b>Top Interior design companies in Business Bay</b>.
             </p>
@@ -170,7 +170,7 @@ const VHeroSection = () => {
 
             <h3 className="text-[#caa193] text-xl font-bold mb-2">Sustainability in Contemporary Interiors</h3>
             <p>
-              More emphasis is being put on sustainability in contemporary <b>interiors in the UAE</b>. The use of eco-friendly material, efficient lighting, and sustainability in general has become part of <b>living room interior design in Dubai</b>. Many <Link href="https://wedodesign.ae/" className="text-[#caa193]  hover:underline transition-colors">
+              More emphasis is being put on sustainability in contemporary <b>interiors in the UAE</b>. The use of eco-friendly material, efficient lighting, and sustainability in general has become part of <b>living room interior design in Dubai</b>. Many <Link href="https://wedointerior.ae/" className="text-[#caa193]  hover:underline transition-colors">
                 interior companies in business bay
               </Link>  are adopting green design principles to design environmentally responsible spaces without compromising luxury.
             </p>
@@ -181,7 +181,7 @@ const VHeroSection = () => {
           <div className="text-md leading-relaxed font-play space-y-4">
             <h2 className="text-[#caa193] text-2xl py-5 font-conthrax ">Transform Your Living Room with WE DO Interior Design & Fitout</h2>
             <p>
-              The <b>living room</b>is the main space of your home, a space where elegance meets practicality. With expertly crafted <b>Modern Luxury Living Room Interiors in Dubai</b>, you can craft a space that genuinely showcases your living style. At <b>WE DO Interior Design & Fitout</b>, we blend creativity, elegance, and accuracy to offer meticulous <b>living room interior design in Dubai</b> services. We are one of the <Link href="https://wedodesign.ae/" className="text-[#caa193]  hover:underline transition-colors">
+              The <b>living room</b>is the main space of your home, a space where elegance meets practicality. With expertly crafted <b>Modern Luxury Living Room Interiors in Dubai</b>, you can craft a space that genuinely showcases your living style. At <b>WE DO Interior Design & Fitout</b>, we blend creativity, elegance, and accuracy to offer meticulous <b>living room interior design in Dubai</b> services. We are one of the <Link href="https://wedointerior.ae/" className="text-[#caa193]  hover:underline transition-colors">
                 leading interior design companies Business Bay, Dubai,
               </Link>  we are dedicated to transforming your concepts into reality.
             </p>
