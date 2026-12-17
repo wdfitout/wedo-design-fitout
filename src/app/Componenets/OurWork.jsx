@@ -104,7 +104,7 @@ const WHATSAPP_URL = "https://wa.me/971588075603";
 const galleryButtonClass =
   "items-center justify-center border border-[#caa193] rounded-sm px-6 py-3 text-[12px] sm:text-sm font-play text-white hover:bg-[#caa193] hover:text-[#121212] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#caa193]";
 
-function ProjectCard({ project, featured, onPlay }) {
+function ProjectCard({ project, onPlay }) {
   const href = project.href || GALLERY_URL;
   const linkLabel = project.href ? "View project" : "View gallery";
   const details = [project.location, project.type, project.size]
@@ -113,9 +113,7 @@ function ProjectCard({ project, featured, onPlay }) {
 
   return (
     <article
-      className={`w-[82%] sm:w-[58%] lg:w-full flex-none snap-start min-w-0 ${
-        featured ? "lg:col-span-2" : ""
-      }`}
+      className="w-[82%] sm:w-[58%] lg:w-full flex-none snap-start min-w-0"
     >
       {/* Project image / optional video */}
       <div
@@ -132,11 +130,7 @@ function ProjectCard({ project, featured, onPlay }) {
               src={project.image}
               alt={project.alt || `${project.title} interior design`}
               fill
-              sizes={
-                featured
-                  ? "(min-width: 1440px) 900px, (min-width: 1024px) 62vw, (min-width: 640px) 58vw, 82vw"
-                  : "(min-width: 1440px) 440px, (min-width: 1024px) 31vw, (min-width: 640px) 58vw, 82vw"
-              }
+              sizes="(min-width: 1440px) 440px, (min-width: 1024px) 31vw, (min-width: 640px) 58vw, 82vw"
               className="object-cover transition-transform duration-700 motion-safe:group-hover/image:scale-105"
             />
           ) : (
@@ -290,20 +284,19 @@ const OurWork = () => {
           {filteredProjects.length} project {filteredProjects.length === 1 ? "result" : "results"}
         </p>
 
-        {/* Mobile: swipeable cards. Desktop: featured 2-column card + grid. */}
+        {/* Mobile: swipeable cards. Desktop: equal-size three-column grid. */}
         {filteredProjects.length > 0 ? (
           <div
             ref={projectListRef}
             aria-label="Projects"
             className="flex items-start gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory
               -mr-4 pr-4 sm:mr-0 sm:pr-0 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
-              lg:grid lg:grid-cols-3 lg:gap-x-4 lg:gap-y-7 lg:overflow-visible lg:pb-0 lg:snap-none"
+              lg:grid lg:grid-cols-3 lg:auto-rows-fr lg:items-stretch lg:gap-x-4 lg:gap-y-7 lg:overflow-visible lg:pb-0 lg:snap-none"
           >
-            {filteredProjects.map((project, index) => (
+            {filteredProjects.map((project) => (
               <ProjectCard
                 key={project.id}
                 project={project}
-                featured={activeCategory === "all" && index === 0}
                 onPlay={openVideo}
               />
             ))}
