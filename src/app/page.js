@@ -3,8 +3,8 @@ import CallButton from "./Componenets/CallButton";
 import WhatsAppButton from "./Componenets/WhatsAppButton";
 import HeroSection from "./Componenets/HeroSection";
 import AboutSection from "./Componenets/AboutSection";
+import OurWork from "./Componenets/OurWork";
 import Features from "./Componenets/Features";
-import Projects from "./Componenets/Projects";
 import Services from "./Componenets/Services";
 import AreasWeServe from "./Componenets/AreasWeServe";
 import Blogs from "./Componenets/Blogs";
@@ -40,8 +40,8 @@ export default function Home() {
         <WhatsAppButton />
         <HeroSection />
         <AboutSection />
+        <OurWork />
         <Features />
-        <Projects />
         <Services />
         <AreasWeServe />
         <Blogs />

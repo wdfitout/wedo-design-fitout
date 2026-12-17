@@ -53,46 +53,17 @@ const AboutSection = () => {
   return (
     <section
       id="about-us"
-     className="
-  bg-black
-  bg-[linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0.7)),url('/images/bg-sec-3-mobile.png')]
-  sm:bg-[url('/images/bg-sec-3.webp')]
-  bg-cover
-  bg-center
-  bg-no-repeat
-  text-white
-  overflow-hidden
-"
+      className="
+        bg-black
+        bg-[linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0.7)),url('/images/bg-sec-3-mobile.png')]
+        sm:bg-[url('/images/bg-sec-3.webp')]
+        bg-cover
+        bg-center
+        bg-no-repeat
+        text-white
+        overflow-hidden
+      "
     >
-      {/* Top Intro Text */}
-      <div
-        className="
-          px-4
-          sm:px-6
-          md:px-12
-          lg:px-20
-          xl:px-28
-          pt-6
-          text-justify
-          text-[12px]
-          sm:text-base
-          max-w-6xl
-          mx-auto
-          text-gray-300
-          font-play
-        "
-      >
-        <p>
-          Good interior design should look the same on handover day as it did
-          in the render. At WE DO Interior Design & Fit out, the interior
-          designers who plan your space work alongside our own joinery factory,
-          fit-out crews and approvals team, so nothing gets lost between the
-          drawing and the build. Since 2015 we have delivered 250+ homes and
-          commercial spaces across Dubai, from villas and apartments to
-          offices, clinics and restaurants.
-        </p>
-      </div>
-
       {/* Luxury Credentials / Trust Bar */}
       <div
         className="
@@ -101,8 +72,8 @@ const AboutSection = () => {
           md:px-12
           lg:px-20
           xl:px-28
-          mt-6
-          md:mt-10
+          pt-0
+          mt-0
         "
       >
         <div
@@ -172,6 +143,36 @@ const AboutSection = () => {
         </div>
       </div>
 
+      {/* Top Intro Text */}
+      <div
+        className="
+          px-4
+          sm:px-6
+          md:px-12
+          lg:px-20
+          xl:px-28
+          pt-6
+          md:pt-8
+          text-justify
+          text-[12px]
+          sm:text-base
+          max-w-6xl
+          mx-auto
+          text-gray-300
+          font-play
+        "
+      >
+        <p>
+          Good interior design should look the same on handover day as it did
+          in the render. At WE DO Interior Design &amp; Fit out, the interior
+          designers who plan your space work alongside our own joinery factory,
+          fit-out crews and approvals team, so nothing gets lost between the
+          drawing and the build. Since 2015 we have delivered 250+ homes and
+          commercial spaces across Dubai, from villas and apartments to
+          offices, clinics and restaurants.
+        </p>
+      </div>
+
       {/* Wireframe and Content Section */}
       <div
         className="
@@ -227,9 +228,9 @@ const AboutSection = () => {
               py-2
               md:py-6
               font-play
-              text-align: justify;
-                  text-justify: inter-word;
-                   word-spacing: 0;
+              text-justify
+              [text-justify:inter-word]
+              [word-spacing:0]
             "
           >
             There is no shortage of interior design companies in Dubai. When a
@@ -258,10 +259,7 @@ const AboutSection = () => {
           "
         >
           {features.map((feature, index) => (
-            <div
-              key={index}
-              className="space-y-3 px-2 text-start"
-            >
+            <div key={index} className="space-y-3 px-2 text-start">
               <h3
                 className="
                   text-[#caa193]
@@ -269,7 +267,6 @@ const AboutSection = () => {
                   font-conthrax
                   uppercase
                   tracking-wide
-                  
                 "
               >
                 {feature.title}
@@ -283,7 +280,6 @@ const AboutSection = () => {
                   leading-relaxed
                   font-play
                   text-left
-                
                 "
               >
                 {feature.description}

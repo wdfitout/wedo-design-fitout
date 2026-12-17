@@ -80,7 +80,7 @@ const HeroSection = () => {
         </p>
 
         <h1 className="mt-2 font-play text-sm tracking-wider sm:text-lg md:text-2xl lg:text-3xl">
-         Interior Design in Dubai, From First Sketch to Final Handover
+         Luxury Interior Design Company in Dubai
         </h1>
       </div>
     </section>
