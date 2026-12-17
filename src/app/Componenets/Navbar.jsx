@@ -39,10 +39,7 @@ const navLinks = [
         children: [
           { title: "Villa", path: "/villa-interior-design-dubai" },
           { title: "Apartment", path: "/apartment-interior-design-dubai" },
-          { title: "Bedroom", path: "/villa-interior-design-dubai" },
-          { title: "Living Room", path: "/villa-interior-design-dubai" },
-          { title: "Kitchen", path: "/villa-interior-design-dubai" },
-          { title: "Majlis", path: "/villa-interior-design-dubai" },
+        
         ],
       },
       {
