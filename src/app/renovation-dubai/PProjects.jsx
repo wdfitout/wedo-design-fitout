@@ -1,94 +1,123 @@
-// Server Component: no "use client" needed. Nothing here uses state, effects or
-// browser APIs, so this ships zero client-side JS (better INP / TBT).
+"use client";
+
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { FaWhatsapp, FaInstagram, FaStar } from "react-icons/fa";
+import { FiHome, FiTool, FiUsers, FiCheckCircle, FiZap, FiDroplet, FiGrid, FiSettings, FiPlayCircle, FiMapPin } from "react-icons/fi";
 
-/* ------------------------------------------------------------------ */
-/* Shared class strings                                                */
-/* ------------------------------------------------------------------ */
-const BOX = "border border-[#caa193]/10 bg-[#111]";
-const H2 = "font-conthrax leading-tight text-[#b98877]";
-const INLINE_LINK =
-  "text-[#caa193] underline decoration-[#caa193]/40 underline-offset-4 transition-colors hover:text-white";
-const CELL = "border border-[#caa193]/20 p-2";
-const COL_HEAD = `${CELL} text-left font-conthrax text-xs text-[#caa193] sm:text-sm`;
-const ROW_HEAD = `${CELL} text-left font-semibold text-white`;
-const BTN =
-  "inline-flex items-center justify-center rounded-md bg-[#b98877] font-conthrax text-black transition-colors duration-300 hover:bg-[#caa193]";
-const CONTACT_LINK =
-  "underline decoration-white/30 underline-offset-2 transition-colors hover:text-white";
+// Optional content. Use local image paths beginning with /images/.
+const site = {
+  instagram: "https://www.instagram.com/we.do.uae/",
+  google: "https://www.google.com/maps/search/?api=1&query=WE+DO+Interior+Design+Fit+Out+Jebel+Ali+Dubai",
+  rating: null, reviewCount: null, hours: "", responseTime: "",
+  areaMap: "", officeMap: "", costGuide: "",
+};
+const whatsapp = "https://wa.me/971588075603";
+const maps = "https://www.google.com/maps/search/?api=1&query=X4RG%2B39W+Jebel+Ali+Industrial+1+Dubai";
+const visit = "#renovation-site-visit";
+const villa = "/images/luxury-villa-renovation-dubai.webp";
+const apartment = "/images/da-vinci-tower-2.webp";
+const office = "/images/x.learning-26.webp";
+const kitchen = "/images/kitchen-green-marble-waterfall-island-bar-stools.webp";
 
-/* ------------------------------------------------------------------ */
-/* Content data (text identical to the original page)                  */
-/* ------------------------------------------------------------------ */
+// Only use matching views of the same room. Until a pair is supplied,
+// the section shows completed work without fabricating a transformation.
+const comparisons = [
+  { title: "Il Primo Penthouse", detail: "Downtown Dubai · Penthouse renovation", before: "", after: "/images/penth19.webp", href: "/ii-primo-penthouse" },
+  { title: "Jumeirah Golf Estates Villa", detail: "Jumeirah Golf Estates · Villa", before: "", after: "/images/3vl-3.png", href: "/jumeirah-golf-estates-villa" },
+];
+// Replace each cover and add the corresponding Instagram reel URL.
+const reels = [
+  ["Villa interiors", villa, ""],
+  ["Kitchen joinery", kitchen, ""],
+  ["Materials and finishes", "/images/renovation-cost-dubai-luxury-interior.webp", ""],
+  ["Apartment interiors", apartment, ""],
+  ["Custom joinery", "/images/living-room-tv-joinery-wall-green-marble-ledge.webp", ""],
+];
+const credentials = [
+  ["250+", "Projects delivered across Dubai", "Projects across Dubai"],
+  ["11+ years", "DED-registered renovation company", "DED-registered"],
+  ["ISO ×3", "9001 · 14001 · 45001, externally audited", "Externally audited"],
+  ["Winner 2026", "Best Luxury Residential Renovation, Primo Tower", "Luxury Lifestyle Awards"],
+  ["Free", "Site visit and itemized quote", "Site visit & quote"],
+];
 const services = [
+  ["Villa Renovation", villa, "/villa-renovation-dubai", "Full or room-by-room renovation for standalone and twin villas, including MEP upgrades, majlis, kitchens, bathrooms and exteriors.", ["MEP","Kitchens","Bathrooms","Majlis","Flooring","Exteriors"]],
+  ["Apartment & Penthouse Renovation", apartment, "/apartment-renovation-dubai", "Renovation in Dubai Marina, Downtown and Palm Jumeirah towers. We obtain the building NOC and plan noisy work around permitted hours.", ["Kitchens","Bathrooms","Flooring","Joinery","Full refresh"]],
+  ["Office & Commercial Renovation", office, "/office-renovation-dubai", "Interior renovation for offices, retail, restaurants, cafes, clinics and hotels, phased so the business keeps trading.", ["Offices","Retail","Restaurants & cafes","Clinics","Hotels"]],
+];
+// Optional project fields: size (including units), video (local MP4).
+const projects = [
+{
+  id: "il-primo",
+  title: "Il Primo Penthouse",
+  location: "Downtown Dubai",
+  type: "Penthouse renovation",
+  category: "apartments",
+  image: "/images/penth19.webp",
+  href: "/ii-primo-penthouse",
+  award: "Award Winner 2026",
+},
   {
-    no: "01",
-    title: "Villa Renovation",
-    href: "/villa-renovation-dubai",
-    body: (
-      <>
-        Full or room-by-room renovation for standalone and twin villas, MEP
-        upgrades, kitchens, bathrooms, majlis interiors, flooring, and exterior
-        work. This is our most detailed service; see{" "}
-        <Link href="/villa-renovation-dubai" className={INLINE_LINK}>
-          villa renovation in Dubai
-        </Link>{" "}
-        for the complete process, cost breakdown, and room-by-room services,
-        including{" "}
-        <Link href="/kitchen-renovation-dubai" className={INLINE_LINK}>
-          kitchen renovation
-        </Link>{" "}
-        and{" "}
-        <Link href="/bathroom-renovation-dubai" className={INLINE_LINK}>
-          bathroom renovation
-        </Link>{" "}
-        detail.
-      </>
-    ),
+    id: "da-vinci",
+    title: "Da Vinci Tower Penthouse",
+    location: "Business Bay",
+    type: "Penthouse",
+    category: "apartments",
+    image: "/images/da-vinci-tower-1.webp",
+    href: "/da-vinci-tower-pagani-furniture",
   },
   {
-    no: "02",
-    title: "Apartment & Home Renovation",
-    href: "/apartment-renovation-dubai",
-    body: (
-      <>
-        Apartment renovation in Dubai works to your building&apos;s rules. Many
-        towers need a developer or building-management NOC before work starts,
-        and some restrict working hours or wet trades to certain days. We manage
-        that process as part of the job. Typical scope: kitchen and bathroom
-        updates, flooring, built-in joinery, and full interior refreshes for
-        units in Business Bay, Downtown Dubai, and Dubai Marina. See{" "}
-        <Link href="/apartment-renovation-dubai" className={INLINE_LINK}>
-          apartment renovation in Dubai
-        </Link>{" "}
-        for more.
-      </>
-    ),
+    id: "bleu-tower",
+    title: "Bleu Tower Penthouse",
+    location: "Emaar Beachfront",
+    type: "Penthouse",
+    category: "apartments",
+    image: "/images/bt-6.jpg",
+    href: "/bleu-tower-penthouse",
   },
   {
-    no: "03",
-    title: "Office & Commercial Renovation",
-    href: "/office-renovation-dubai",
-    body: (
-      <>
-  Office and commercial renovation in Dubai is as much about performance
-  as it is about looks: layout, lighting, acoustics, and brand
-  presentation all matter. We handle partition and layout changes, MEP and
-  electrical upgrades, flooring, and joinery for offices, clinics, and{" "}
-  <Link href="/retail-renovation-dubai" className={INLINE_LINK}>
-    retail spaces
-  </Link>
-  . See{" "}
-  <Link href="/office-renovation-dubai" className={INLINE_LINK}>
-    office renovation in Dubai
-  </Link>{" "}
-  for the full process and cost breakdown.
-</>
-    ),
+    id: "atlantis-royal",
+    title: "Atlantis The Royal Duplex",
+    location: "Palm Jumeirah",
+    type: "Duplex apartment",
+    category: "apartments",
+    image: "/images/ATRD (28).webp",
+    href: "/royal-atlantis-2-bedroom-apartment",
+    video: "", // Optional: /videos/atlantis-the-royal.mp4
+  },
+  {
+    id: "princess-tower",
+    title: "Princess Tower Apartment",
+    location: "Dubai Marina",
+    type: "Apartment",
+    category: "apartments",
+    image: "/images/pt-2.jpg",
+    href: "/princess-tower-penthouse",
+    video: "", // Optional: /videos/princess-tower.mp4
+  },
+  {
+    id: "atlantis-palm",
+    title: "Atlantis The Palm Apartment",
+    location: "Palm Jumeirah",
+    type: "Apartment",
+    category: "apartments",
+    image: "/images/atlantis (7).webp",
+    href: "/royal-atlantis-apartment",
+    video: "", // Optional: /videos/atlantis-the-palm.mp4
+  },
+  {
+    id: "villa-project",
+    title: "Jumeirah Golf Estates Villa",
+    location: "Jumeirah Golf Estates",
+    type: "Villa",
+    category: "villas",
+    image: "/images/3vl-3.png",
+    href: "/jumeirah-golf-estates-villa",
+
   },
 ];
-
 const fitOutRows = [
   [
     "Scope",
@@ -107,7 +136,7 @@ const fitOutRows = [
   ],
   [
     "Approvals needed",
-    "DEWA, building/community NOC (Dubai Municipality permit only if structural work is involved)",
+    "Building or community NOC, authority and utility approvals as applicable",
     "Developer/community NOC, DEWA for MEP",
   ],
 ];
@@ -118,7 +147,7 @@ const structuralRows = [
     "Flooring, paint, cabinetry fronts, fixtures, no layout changes",
     "Moving walls, relocating plumbing/electrical, extensions",
   ],
-  ["Permit required?", "Usually no", "Yes, Dubai Municipality building permit"],
+  ["Permit required?", "Check building rules and NOC requirements", "Confirm the permit route with the relevant authority"],
   ["Structural engineer needed?", "No", "Yes"],
   [
     "Typical timeline",
@@ -129,7 +158,7 @@ const structuralRows = [
 
 const approvals = [
   "Dubai Municipality — most mainland areas",
-  "Zone authorities (DIFC, Trakhees or the DDA) for properties within their jurisdictions",
+  "Zone authorities — DIFC, Trakhees or the DDA for properties within their jurisdictions",
   "Dubai Civil Defence — any work affecting fire or life-safety systems",
   "Developers (Emaar, Damac, etc.) — their own separate approval route in their communities",
 ];
@@ -174,45 +203,12 @@ const costRows = [
   ["Small to mid-size office fit-out/renovation", "150,000 – 600,000"],
 ];
 
-const trends = [
-  {
-    id: "ageing-mep",
-    title: (
-      <Link href="/villa-renovation-dubai" className={INLINE_LINK}>
-        Ageing MEP replacement in older villas
-      </Link>
-    ),
-    text: "Properties from the 2000s often need electrical and plumbing systems replaced outright rather than repaired, especially once a renovation already requires walls or ceilings to be opened.",
-  },
-  {
-    id: "waterproofing-failures",
-    title: (
-      <Link href="/bathroom-renovation-dubai" className={INLINE_LINK}>
-        Waterproofing failures found once old tiling comes off
-      </Link>
-    ),
-    text: "A common discovery mid-renovation, not something visible beforehand — one reason a fixed-price contract with a contingency allowance matters more than a bare-minimum quote.",
-  },
-  {
-    id: "dewa-load",
-    title: "Upgrading DEWA load during renovation",
-    text: "Older properties were wired for far less electrical demand than a modern kitchen, smart home system, or office fit-out needs. Load upgrades are increasingly part of the renovation scope itself, not an afterthought.",
-  },
-  {
-    id: "open-plan-kitchen",
-    title: (
-      <>
-        <Link href="/kitchen-renovation-dubai" className={INLINE_LINK}>
-          Open-plan kitchen conversions
-        </Link>{" "}
-        and their NOC implications
-      </>
-    ),
-    text: "Removing the wall between a closed kitchen and the living area remains one of the most requested layout changes, but it is also one of the more common triggers for needing building or developer approval, even in an otherwise cosmetic renovation.",
-  },
-];
-
 const testimonials = [
+  {
+    name: "Hasnain ALI Jabbar",
+    location: "Green Community, Dubai",
+    quote: "Working with WE DO on our villa renovation in Green Community was a great experience. They completely transformed the space while keeping our lifestyle and preferences in mind. We especially appreciated their attention to detail, creative ideas and the way the team managed the project from design through execution. The finished villa feels modern, comfortable and truly personal to us.",
+  },
   {
     quote:
       "We worked with WE DO on our villa renovation in MBR City and were very happy with the experience. The team understood what we wanted and handled the design and execution really well. The finishing quality was excellent, and the villa now feels completely refreshed. Very happy with the final result.",
@@ -227,633 +223,432 @@ const testimonials = [
   },
 ];
 
+const stageResults = ["Site visit and scope notes","Design brief and 3D visuals","Approval updates and issued permits","Completed building and MEP works","Fitted joinery and finishes","Final walkthrough and handover"];
+const benefits = [
+  [FiUsers,"One Design and Build Team","Designers, approvals and site teams work together, so the design you approve is the one that gets built.","Design · approvals · build","/design-build-services-in-dubai"],
+  [FiHome,"Joinery From Our Own Factory","Kitchens, wardrobes and doors made to your drawings in our Jebel Ali factory.","1 factory · Jebel Ali","/joinery-company-dubai"],
+  [FiTool,"In-House Fit-Out Crews","Our own crews deliver the fit-out. Nothing is passed to subcontractors.","Not subcontracted","/fit-out-company-dubai"],
+  [FiCheckCircle,"One Contract, One Contact","One contract and one project manager for design, approvals, MEP and finishes.","ISO 9001 · 14001 · 45001","/about-us"],
+];
+const areas = ["Emirates Hills","MBR City","Palm Jumeirah","Dubai Hills Estate","Arabian Ranches","Jumeirah","Al Barari","Downtown Dubai","Business Bay","Dubai Marina","JLT","DIFC"];
+const findings = [
+  [FiSettings,"Ageing MEP in older villas","Villas built in the 2000s often need new wiring and plumbing once walls or ceilings are opened.","/villa-renovation-dubai"],
+  [FiDroplet,"Waterproofing under old tiling","Leaks in bathrooms and terraces can become visible only after the tiles come off. Allow for this in your budget.","/bathroom-renovation-dubai"],
+  [FiZap,"DEWA load upgrades","Older properties often lack the electrical capacity for modern kitchens or smart home systems.","#renovation-guide"],
+  [FiGrid,"Open-plan kitchen conversions","Removing a wall can require building or developer approval, even when the rest of the work is cosmetic.","/kitchen-renovation-dubai"],
+];
 const faqs = [
-  {
-    q: "How much does renovation cost in Dubai?",
-    a: "It depends heavily on property type and scope. As a rough guide, a kitchen renovation runs around AED 15,000–180,000+, a bathroom AED 15,000–140,000+ per bathroom, a full apartment renovation AED 80,000–250,000, and a full villa renovation AED 150,000–1,000,000+ depending on whether MEP work is included. WE DO confirms exact numbers with an itemized quote after a complimentary site visit.",
-  },
-  {
-  q: "Do you renovate apartments as well as villas?",
-  a: (
-    <>
-      Yes. WE DO handles apartment and{" "}
-      <Link href="/home-renovation-jumeirah-dubai" className={INLINE_LINK}>
-        home renovation
-      </Link>{" "}
-      across Dubai, including kitchen and bathroom updates, flooring,
-      joinery, and full interior refreshes, and manages the building or
-      developer NOC process where one applies.
-    </>
-  ),
-},
-  {
-    q: "Do you handle office and commercial renovation?",
-    a: "Yes. WE DO provides commercial renovation in Dubai for offices, clinics, and retail spaces — layout and partition changes, MEP and electrical upgrades, flooring, and joinery, run by the same team that handles our residential projects.",
-  },
-  {
-    q: "What's the difference between renovation and fit-out?",
-    a: (
-  <>
-    Renovation covers cosmetic and interior updates to an existing, occupied
-    space, villa, apartment, or office.{" "}
-    <Link href="/fit-out-company-dubai" className={INLINE_LINK}>
-      Fit-out
-    </Link>{" "}
-    usually means interior systems, joinery, and furnishing for a
-    shell-and-core or newly handed-over space. Structural changes for villas
-    are handled separately through our construction team. Many projects
-    combine renovation and fit-out under one contract to avoid duplicate
-    site visits.
-  </>
-),},
-  {
-  q: "What's the difference between a cosmetic and a structural renovation?",
-  a: (
-    <>
-      Cosmetic work updates surfaces, flooring, paint, and cabinetry fronts
-      without touching the layout, and usually needs no permit. Structural
-      work means moving walls or extending the footprint, which needs Dubai
-      Municipality approval and a licensed engineer&apos;s sign-off. WE DO
-      covers the cosmetic side directly; structural work for villas goes
-      through our{" "}
-      <Link href="/villa-construction-dubai" className={INLINE_LINK}>
-        construction team
-      </Link>
-      .
-    </>
-  ),
-},
-  {
-    q: "Do I need approval to renovate my apartment or office in Dubai?",
-    a: "Most renovation and fit-out work needs some form of approval. For apartments, that's usually a building-management or developer NOC. For offices, it depends on the zone, Dubai Municipality, DIFC, Trakhees, or the DDA, plus Dubai Civil Defence if the work affects fire or life-safety systems. WE DO's approvals team handles this as part of the project.",
-  },
-  {
-    q: "How long does a renovation take?",
-    a: "A single kitchen or bathroom typically takes 1–6 weeks. A full apartment or standard-scope villa renovation runs 3–4 months. Large villas, full MEP overhauls, or larger offices can run 6–8 months. NOC approvals and imported material lead times are the most common reasons a timeline extends.",
-  },
-  {
-  q: "How do I find a good renovation company near me in Dubai?",
-  a: (
-    <>
-      Look for a company that's DED-registered, shows{" "}
-      <Link href="/gallery" className={INLINE_LINK}>
-        a real, verifiable portfolio
-      </Link>{" "}
-      in your property type, and gives you an itemized quote after an
-      in-person site visit rather than a flat number over the phone. WE DO
-      has delivered 250+ projects across Dubai over 11+ years, across{" "}
-      <Link href="/villa-projects" className={INLINE_LINK}>
-        villas
-      </Link>
-      ,{" "}
-      <Link href="/apartment-projects" className={INLINE_LINK}>
-        apartments
-      </Link>
-      , and{" "}
-      <Link href="/office-projects" className={INLINE_LINK}>
-        offices
-      </Link>
-      .
-    </>
-  ),
-},
+  ["How much does a renovation cost in Dubai?","A renovation in Dubai costs from about AED 15,000 for a single bathroom to over AED 1,000,000 for a full villa renovation with MEP upgrades. The price depends on the property type, size, scope and material grade. You get an itemized quote after a free site visit."],
+  ["How long does a renovation take in Dubai?","A single room typically takes 1–6 weeks. Allow 3–4 months for a standard project or 6–8 months for a larger renovation. Approvals and imported materials can affect the schedule."],
+  ["Do I need a permit to renovate in Dubai?","It depends on the work, property and jurisdiction. We check building management and developer NOCs, authority permits and any fire or utility requirements before work starts."],
+  ["What is the difference between renovation and fit-out?","Renovation updates an existing space. Fit-out installs the systems, joinery and finishes needed to use a new or unfinished space. A project can include both."],
+  ["Can I live in my home during the renovation?","It depends on access, dust, noise and service interruptions. We discuss phasing and any need for temporary accommodation during the site visit."],
+  ["Do you renovate restaurants, cafes, clinics and hotels?","Yes. We plan the work around the business, including access, working hours and any necessary closures."],
+  ["Do you provide interior design as part of the renovation?","Yes. Our designers prepare layouts, finishes and 3D visuals and coordinate with the approvals, joinery and site teams."],
+  ["Is the renovation quote fixed?","The itemized quote sets out the agreed scope, materials and exclusions. Changes to that scope or concealed conditions may affect the price. Check the variation terms in your contract."],
+];
+const related = [
+  ["Interior Fit-Out","/fit-out-company-dubai","/images/renovation-vs-fit-out-dubai.webp"],
+  ["Design & Build","/design-build-services-in-dubai","/images/villa-renovation-process-dubai.webp"],
+  ["Home Interior Design","/home-interior-design-dubai","/images/villa-renovation-interior-dubai.webp"],
+  ["Furniture & Joinery","/joinery-company-dubai",kitchen],
 ];
 
-/* ------------------------------------------------------------------ */
-/* Reusable blocks (no props, so this works in .jsx and .tsx)          */
-/* ------------------------------------------------------------------ */
+const box = "rounded-lg border border-white/10 bg-[#181818]";
+const label = "font-conthrax text-[10px] uppercase tracking-[0.15em] text-[#caa193] leading-relaxed";
+const heading = "font-conthrax text-[15px] sm:text-xl xl:text-2xl uppercase tracking-wide text-white leading-relaxed";
+const sub = "font-conthrax text-[11px] sm:text-xs uppercase tracking-wide text-white leading-relaxed";
+const accent = "text-[#caa193] hover:text-white transition-colors";
+const btn = "inline-flex min-h-[46px] items-center justify-center gap-2 rounded-sm border px-5 py-3 text-center text-[13px] transition-colors";
+const solid = btn+" border-[#caa193] bg-[#caa193] text-[#121212] font-semibold hover:bg-white hover:border-white";
+const outline = btn+" border-white/30 text-white hover:border-[#caa193] hover:text-[#caa193]";
+const split = "grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-12";
 
-// Same CTA was pasted twice in the original; now one component.
-function SectionCta() {
-  return (
-    <div className="my-10">
-      <div className="relative overflow-hidden border border-[#caa193]/20 bg-[#111] px-6 py-7 sm:px-10 sm:py-8">
-        <div aria-hidden="true" className="absolute left-0 top-0 h-full w-1 bg-[#b98877]" />
-
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-3xl">
-            <p className="mb-2 font-conthrax text-[10px] uppercase tracking-[3px] text-[#caa193] sm:text-xs">
-              Start Your Renovation
-            </p>
-            <h3 className={`${H2} mb-2 text-lg sm:text-xl`}>
-              Ready to Transform Your Property?
-            </h3>
-            <p className="font-play text-xs leading-relaxed text-white/60 sm:text-sm">
-              Tell us about your renovation and let our team guide you through
-              the design, approvals and execution.
-            </p>
-          </div>
-
-          <div className="flex-shrink-0">
-            <Link
-              href="/contact-us"
-              className={`${BTN} whitespace-nowrap border border-[#caa193] px-6 py-3 text-xs`}
-            >
-              Book Your Free Site Visit →
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+function Block({id,children}) {
+  return <section id={id} className="scroll-mt-24 py-9 lg:py-16 odd:bg-black even:bg-[#121212]">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</div>
+  </section>;
+}
+function Title({tag,title,short,children}) {
+  return <div className="max-w-2xl">
+    <p className={label}>{tag}</p>
+    <h2 className={heading+" mt-3"}>{short ? <><span className="lg:hidden">{short}</span><span className="hidden lg:inline">{title}</span></> : title}</h2>
+    {children && <div className="mt-3 text-[13px] sm:text-base leading-relaxed">{children}</div>}
+  </div>;
+}
+function Photo({src,alt="",shape="aspect-[8/5]",sizes="(max-width:1023px) 85vw, 33vw"}) {
+  return <div className={"relative overflow-hidden rounded-md bg-[#222] "+shape}>
+    <Image src={src} alt={alt} fill sizes={sizes} className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"/>
+  </div>;
+}
+function Choices({names,value,onChange,name}) {
+  return <div role="group" aria-label={name} className="my-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+    {names.map((text,i)=><button key={text} type="button" aria-pressed={value===i} onClick={()=>onChange(i)}
+      className={"min-h-10 shrink-0 rounded-full border px-4 text-xs sm:text-sm "+(value===i?"border-[#caa193] bg-[#caa193] text-black":"border-white/20 hover:border-[#caa193]")}>{text}</button>)}
+  </div>;
 }
 
-// The original rendered this CTA twice (desktop + mobile copies, two identical
-// H2s in the DOM). Now it renders once and adapts with breakpoints. The only
-// text difference between the two copies ("Dubai - ") is kept per breakpoint.
-function RenovationCta() {
-  return (
-    <div className="relative mb-10 overflow-hidden border border-[#caa193]/20 bg-[#111] sm:mb-12">
-      <div className="relative h-[220px] w-full sm:h-[280px] md:h-[330px]">
-        <Image
-          src="/images/luxury-villa-renovation-dubai.webp"
-          alt="Luxury villa renovation in Dubai"
-          fill
-          sizes="(max-width: 1536px) 100vw, 1400px"
-          className="object-cover"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 hidden bg-gradient-to-r from-black/20 via-black/30 to-black/80 md:block"
-        />
-      </div>
-
-      <div className="bg-[#111] px-5 py-6 md:absolute md:inset-y-0 md:right-0 md:flex md:w-[45%] md:flex-col md:justify-center md:bg-black/75 md:px-8 md:py-8 lg:w-[40%] lg:px-10">
-        <p className="mb-2 font-conthrax text-[10px] uppercase tracking-[2px] text-[#caa193] md:mb-3 md:text-xs">
-          Start Your Renovation
-        </p>
-
-        <h2 className={`${H2} mb-3 text-base uppercase sm:text-lg md:mb-4 lg:text-xl`}>
-          Ready to Start Your Renovation in Dubai?
-        </h2>
-
-        <address className="font-play text-xs not-italic leading-relaxed text-gray-300 sm:text-sm lg:text-[15px]">
-          WE DO Interior Design &amp; Fit-Out
-          <br />
-          <span className="hidden md:inline">Dubai - </span>Jebel Ali Industrial 1, Dubai
-          <br />
-          Phone &amp; WhatsApp:{" "}
-          <a href="tel:+971588075603" className={CONTACT_LINK}>
-            +971 58 807 5603
-          </a>
-          <br />
-          Email:{" "}
-          <a href="mailto:info@wedointerior.ae" className={CONTACT_LINK}>
-            info@wedointerior.ae
-          </a>
-        </address>
-
-        <div className="mt-5 md:mt-6">
-          <Link href="/contact-us" className={`${BTN} px-5 py-2.5 text-[11px] md:py-3 md:text-sm`}>
-            Book Your Free Site Visit →
-          </Link>
-        </div>
-      </div>
+// One set of cards: native scroll snapping below lg, a grid above it.
+function Rail({items,grid="lg:grid-cols-3",width="basis-[84%] sm:basis-[55%]",name,steps=false,arrows=false}) {
+  const ref=useRef(null);
+  const [index,setIndex]=useState(0);
+  function move(i) {
+    const el=ref.current;
+    el.scrollTo({left:el.children[i].offsetLeft,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  }
+  function update({currentTarget:el}) {
+    const end=el.scrollWidth-el.clientWidth;
+    if(end<=0) return;
+    const stride=el.children[1]?.offsetLeft || 1;
+    setIndex(el.scrollLeft>=end-2?items.length-1:Math.round(el.scrollLeft/stride));
+  }
+  const controls=<div className="flex items-center justify-between lg:hidden">
+    <div role="group" aria-label={name+" navigation"} className={steps?"relative flex w-full justify-between before:absolute before:inset-x-5 before:top-1/2 before:h-px before:bg-white/20":"flex flex-wrap"}>
+      {items.map((_,i)=><button key={i} type="button" onClick={()=>move(i)} aria-current={index===i?"step":undefined} aria-label={name+" "+(i+1)} className={steps?"relative grid h-11 w-11 place-items-center":"grid h-9 w-6 place-items-center"}>
+        <span className={steps?"grid h-8 w-8 place-items-center rounded-full border "+(index===i?"border-[#caa193] bg-[#caa193] text-black":"border-white/20 bg-[#121212]"):"h-1.5 rounded-full "+(index===i?"w-5 bg-[#caa193]":"w-1.5 bg-white/30")}>{steps?i+1:null}</span>
+      </button>)}
     </div>
-  );
+    {arrows&&<div className="flex gap-1">{[-1,1].map(d=><button type="button" key={d} className="h-10 w-10 rounded-full border border-white/20 disabled:opacity-30" disabled={!items[index+d]} aria-label={d<0?"Previous":"Next"} onClick={()=>move(index+d)}>{d<0?"←":"→"}</button>)}</div>}
+  </div>;
+  return <div className="min-w-0">
+    {steps&&controls}
+    <div ref={ref} onScroll={update} role="group" aria-label={name} className={"relative flex snap-x snap-mandatory gap-4 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:overflow-visible lg:py-0 "+grid}>
+      {items.map((item,i)=><div className={"min-w-0 shrink-0 snap-start lg:basis-auto "+width} key={i}>{item}</div>)}
+    </div>
+    {!steps&&items.length>1&&controls}
+  </div>;
+}
+function Banner({similar=false}) {
+  return <div className={box+" mt-6 flex flex-col justify-between gap-5 p-5 lg:flex-row lg:items-center lg:p-7"}>
+    <div><h3 className={sub}>{similar?"Planning a similar renovation?":"Ready to transform your property?"}</h3>
+      <p className="mt-2">{similar?"Tell us your property and scope, and we’ll show you comparable projects and a realistic timeline.":"Our team guides you through design, approvals and execution. Start with a free site visit."}</p></div>
+    <div className="flex shrink-0 flex-col gap-3 sm:flex-row"><a href={visit} className={solid}>{similar?"Book a Consultation":"Book Your Free Site Visit"}</a>
+    {similar&&<a href={whatsapp} className={btn+" border-[#97c38d] text-white"}><FaWhatsapp className="text-[#97c38d]"/>Chat on WhatsApp</a>}</div>
+  </div>;
+}
+function Services() {
+  return <Block id="renovation-services">
+    <div className={split+" mb-6"}>
+      <Title tag="What we renovate" title="Interior Renovation Services in Dubai"/>
+      <p className="hidden lg:block">Interior renovation in Dubai means updating an existing property’s layout, finishes, MEP and joinery, with the approvals its building or community requires. A villa involves the whole home, an apartment works within building rules, and a commercial space has to keep trading.</p>
+    </div>
+    <Rail name="Renovation services" items={services.map(([title,img,url,desc,tags],i)=>
+      <article key={url} className={box+" flex h-full flex-col overflow-hidden"}>
+        <Link href={url} className="group relative block">
+          <Photo src={img} alt={title}/>
+          <span className="absolute bottom-2 left-3 rounded bg-black/70 px-2 font-conthrax text-lg text-[#caa193]">0{i+1}</span>
+          {!i&&<span className="absolute right-3 top-3 rounded-sm bg-[#caa193] px-2 py-1 text-[10px] uppercase text-black">Most detailed</span>}
+        </Link>
+        <div className="flex flex-1 flex-col gap-3 p-5">
+          <h3 className={sub}>{title}</h3><p>{desc}</p>
+          <div className="flex flex-wrap gap-2">{tags.map(t=><span key={t} className="rounded-full border border-white/15 px-2 py-1 text-[11px]">{t}</span>)}</div>
+          <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-white/10 pt-4 text-xs">
+            <Link className={accent} href={url}>View Service →</Link>
+            {!i&&<><Link href="/kitchen-renovation-dubai">Kitchen Renovation</Link><Link href="/bathroom-renovation-dubai">Bathroom Renovation</Link></>}
+            {i===2&&<Link href="/retail-renovation-dubai">Retail Renovation</Link>}
+          </div>
+        </div>
+      </article>)}/>
+  </Block>;
+}
+function Projects() {
+  const [filter,setFilter]=useState(0);
+  const [more,setMore]=useState(false);
+  const list=projects.filter(p=>!filter||p.category===["","villas","apartments","offices"][filter]);
+  return <Block id="renovation-projects">
+    <div className="flex items-end justify-between">
+      <Title tag="Our renovations" title="Renovation Projects in Dubai">Villas, apartments and offices renovated by our own teams.<span className="hidden lg:inline"> Filter by property type to find one like yours.</span></Title>
+      <Link href="/gallery" className={outline+" hidden lg:inline-flex"}>View All Projects</Link>
+    </div>
+    <Choices names={["All","Villas","Apartments","Offices"]} value={filter} name="Property type" onChange={i=>{setFilter(i);setMore(false);}}/>
+    {list.length?<Rail key={filter} name="Renovation projects" grid="lg:grid-cols-3 lg:gap-y-8" items={list.slice(0,more?undefined:9).map(p=>
+      <article key={p.id}>
+        <div className="relative">
+          {p.video?<video controls playsInline preload="none" poster={p.image} src={p.video} className="aspect-[4/5] w-full rounded-md object-cover lg:aspect-square"/>:
+          <Link href={p.href} className="group block"><Photo shape="aspect-[4/5] lg:aspect-square" src={p.image} alt={p.title}/></Link>}
+          <span className="pointer-events-none absolute right-3 top-3 rounded-sm bg-black/75 px-2 py-1 text-[10px] uppercase tracking-wide">{p.category.slice(0,-1)}</span>
+          {p.award&&<span className="pointer-events-none absolute bottom-3 left-3 rounded-sm bg-[#caa193] px-3 py-1 text-xs font-semibold text-black">{p.award}</span>}
+        </div>
+        <Link href={p.href} className="mt-3 flex justify-between gap-2 text-white hover:text-[#caa193]"><h3>{p.title}</h3><span className="hidden shrink-0 text-xs text-[#caa193] lg:inline">View project →</span></Link>
+        <p className="mt-1 text-xs text-white/60">{[p.location,p.type,p.size].filter(Boolean).join(" · ")}</p>
+      </article>)}/>:
+      <Link href="/office-projects" className={outline}>Explore our office projects →</Link>}
+    {list.length>9&&<div className="mt-5 text-center"><button type="button" className={outline} onClick={()=>setMore(!more)}>{more?"Show fewer ↑":`Show ${list.length-9} more ↓`}</button></div>}
+    <Link href="/gallery" className={outline+" mt-3 w-full lg:hidden"}>View All Projects</Link>
+    <Banner similar/>
+  </Block>;
 }
 
-/* ------------------------------------------------------------------ */
-/* Page section                                                        */
-/* ------------------------------------------------------------------ */
-export default function AboutSection() {
-  return (
-    <section className="bg-black py-16 sm:py-5">
-      <div className="container mx-auto px-4 sm:px-8 lg:px-16">
-        {/* ================= KEY FACTS ================= */}
-        <div className={`${BOX} mb-5 p-5 sm:p-8`}>
-          <p className="mb-4 font-conthrax text-xs uppercase tracking-[3px] text-[#caa193]">
-            Key Facts
-          </p>
-
-          <ul className="list-inside list-disc space-y-1 font-play leading-8 text-white/80">
-            <li>
-              <strong>250+ projects</strong> delivered across Dubai over{" "}
-              <strong>11+ years</strong>.
-            </li>
-            <li>
-              <strong>DED-registered</strong>,ISO 9001:2015/14001:2015/45001:2018
-              certified, externally audited
-            </li>
-            <li>
-              Winner, Best Luxury Residential Renovation Interior Design,{" "}
-              <strong>Luxury Lifestyle Awards 2026</strong>, for an <b className="text-[#caa193]"><a href="https://wedointerior.ae/ii-primo-penthouse">apartment in
-              Primo Tower </a></b>
-            </li>
-            <li>Most renovations: 1 week to 8 months, depending on scope</li>
-            <li>
-              Complimentary site visit and itemized quote once you&apos;re ready to
-              move forward
-            </li>
-            <li>
-             <b className="text-[#caa193]"><a href="https://wedointerior.ae/joinery-company-dubai">Own joinery factory</a></b> , own crews, fit-out delivered in-house, not
-              subcontracted out
-            </li>
-          </ul>
+function Comparison() {
+  const [which,select]=useState(0);
+  const [position,setPosition]=useState(50);
+  const p=comparisons[which];
+  const ready=Boolean(p.before&&p.after);
+  return <Block id="renovation-comparison">
+    <div className="flex flex-col justify-between lg:flex-row lg:items-end">
+      <Title tag={ready?"Before & After":"Inside our projects"} title={ready?"Before and After: Renovations in Dubai":"Completed interiors in Dubai"}>
+        {ready?<><span className="hidden lg:inline">The same room before work started and after handover. </span>Drag the handle to compare.</>:"Select a project to see the finished space."}
+      </Title>
+      <Choices name="Choose renovation" names={comparisons.map((_,i)=>"Project "+(i+1))} value={which} onChange={i=>{select(i);setPosition(50);}}/>
+    </div>
+    <div className="relative mt-3 focus-within:ring-2 focus-within:ring-[#caa193] aspect-[4/5] overflow-hidden rounded-lg lg:aspect-[21/9]">
+      <Image fill src={p.after} alt={p.title+" after handover"} sizes="(min-width:1280px) 1216px, 95vw" className="object-cover"/>
+      {ready&&<>
+        <div className="absolute inset-0" style={{clipPath:`inset(0 0 0 ${position}%)`}}>
+          <Image fill src={p.before} alt={p.title+" before work"} sizes="(min-width:1280px) 1216px, 95vw" className="object-cover"/>
         </div>
-
-        {/* ================= RENOVATION SERVICES ================= */}
-        <section className="py-5">
-          <h2 className={`${H2} mb-4 text-center text-2xl`}>
-            Which Kind of Renovation Do You Need?
-          </h2>
-          <p className="mb-6 font-play text-base leading-relaxed text-white">
-            A villa renovation deals with MEP systems, layouts, and finishes
-            across a whole standalone home. An apartment renovation works inside a
-            fixed building envelope and building-management rules. An office
-            renovation is about function and brand as much as finish.
-          </p>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
-            {services.map((s) => (
-              <article
-                key={s.no}
-                className="flex h-full flex-col rounded-lg border border-[#caa193]/20 bg-[#111] p-5 transition duration-300 hover:border-[#caa193]/50 hover:shadow-lg"
-              >
-                <div className="mb-4 font-conthrax text-sm text-[#caa193]">{s.no}</div>
-                <h3 className={`${H2} mb-4 text-xl`}>{s.title}</h3>
-                <p className="font-play text-sm leading-relaxed text-white/80 sm:text-base">
-                  {s.body}
-                </p>
-                <div className="mt-auto pt-6">
-                  <Link
-                    href={s.href}
-                    className="font-conthrax text-sm text-[#caa193] transition-colors hover:text-white"
-                  >
-                    View Service →
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <SectionCta />
-
-        {/* ================= RENOVATION vs FIT-OUT / COSMETIC vs STRUCTURAL ================= */}
-        <section className="py-5">
-          {/* Row 1 */}
-          <div className="mb-12 grid grid-cols-1 items-center gap-10 lg:mb-20 lg:grid-cols-2 lg:gap-16">
-            <div>
-              <h2 className={`${H2} mb-5 text-2xl sm:text-3xl`}>Renovation vs. Fit-Out</h2>
-
-              <p className="mb-6 font-play leading-relaxed text-white/80">
-                These terms get used interchangeably, and mixing them up leads to a
-mismatched quote: a fit-out quote won&apos;t cover structural work,
-and a renovation quote may include fit-out elements you don&apos;t
-need. If your project needs both,{" "}
-<Link href="/design-build-services-in-dubai" className={INLINE_LINK}>
-  we run them as one job under a single point of contact
-</Link>
-              </p>
-
-              <div className="overflow-x-auto border border-[#caa193]/20 bg-[#111]">
-                <table className="w-full min-w-[480px] border-collapse text-left">
-                  <thead>
-                    <tr>
-                      <th scope="col" className={COL_HEAD}>Factor</th>
-                      <th scope="col" className={COL_HEAD}>Renovation</th>
-                      <th scope="col" className={COL_HEAD}>Fit-Out</th>
-                    </tr>
-                  </thead>
-                  <tbody className="font-play text-sm leading-relaxed text-white/80">
-                    {fitOutRows.map(([factor, a, b]) => (
-                      <tr key={factor}>
-                        <th scope="row" className={ROW_HEAD}>{factor}</th>
-                        <td className={CELL}>{a}</td>
-                        <td className={CELL}>{b}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="relative h-[260px] overflow-hidden sm:h-[450px] lg:h-[560px]">
-              <Image
-                src="/images/renovation-vs-fit-out-dubai.webp"
-                alt="Luxury renovation and fit-out interior in Dubai"
-                fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-              />
-            </div>
-          </div>
-
-          {/* Row 2 */}
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <div className="relative h-[260px] overflow-hidden sm:h-[450px] lg:h-[560px]">
-              <Image
-                src="/images/structural-vs-cosmetic-renovation-dubai.webp"
-                alt="Structural and cosmetic villa renovation in Dubai"
-                fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-              />
-            </div>
-
-            <div>
-              <h2 className={`${H2} mb-5 text-2xl sm:text-3xl`}>
-                Cosmetic vs. Structural: What&apos;s the Difference?
-              </h2>
-
-              <p className="mb-5 font-play leading-relaxed text-white/80">
-                This distinction applies mainly to villas, where structural work
-                needs a Dubai Municipality permit. Apartments rarely allow
-                structural changes at all, building management typically limits
-                work to cosmetic scope. Offices need approval from Dubai
-                Municipality or the relevant zone authority (DDA, DIFC, or
-                Trakhees), depending on location, for partition or layout changes,
-                rather than a residential permit.
-              </p>
-
-              <p className="mb-6 font-play leading-relaxed text-white/80">
-                For villas specifically, here&apos;s where the line sits:
-              </p>
-
-              <div className="overflow-x-auto border border-[#caa193]/20 bg-[#111]">
-                <table className="w-full min-w-[480px] border-collapse text-left">
-                  <thead>
-                    <tr>
-                      <th scope="col" className={COL_HEAD}>Factor</th>
-                      <th scope="col" className={COL_HEAD}>Cosmetic Renovation</th>
-                      <th scope="col" className={COL_HEAD}>Structural Changes</th>
-                    </tr>
-                  </thead>
-                  <tbody className="font-play text-sm leading-relaxed text-white/80">
-                    {structuralRows.map(([factor, a, b]) => (
-                      <tr key={factor}>
-                        <th scope="row" className={ROW_HEAD}>{factor}</th>
-                        <td className={CELL}>{a}</td>
-                        <td className={CELL}>{b}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= RENOVATION APPROVALS ================= */}
-        <section>
-          <h2 className={`${H2} mb-4 p-5 text-center text-2xl`}>
-            Renovation Approvals in Dubai
-          </h2>
-
-          <div className={`${BOX} mb-5 p-5 text-left sm:p-10`}>
-            <div className="flex flex-col items-center gap-10 lg:flex-row">
-              <div className="flex-1">
-                <p className="mb-5 font-play leading-relaxed text-white/80">
-                  Most renovation work needs some form of approval, and which
-                  authority applies depends on where the property is and what&apos;s
-                  being done:
-                </p>
-
-                <ul className="list-inside list-disc space-y-3 font-play leading-7 text-white/80">
-                  {approvals.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-
-                <p className="mb-5 font-play leading-relaxed text-white/80">
-                  WE DO&apos;s approvals team prepares and submits the relevant
-                  package as part of the project, so this isn&apos;t something you
-                  manage yourself.
-                </p>
-              </div>
-
-              <div className="relative h-64 w-full flex-shrink-0 overflow-hidden lg:w-[48%]">
-                <Image
-                  src="/images/renovation-approvals-dubai-villa.webp"
-                  alt="Villa renovation approvals in Dubai"
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= RENOVATION PROCESS ================= */}
-        <section className="flex flex-col items-center gap-10 py-5 lg:flex-row">
-         <div className="relative h-[420px] w-full overflow-hidden rounded-lg shadow-md sm:h-[550px] lg:h-[650px] lg:w-1/2">
-  <Image
-    src="/images/villa-renovation-process-dubai.webp"
-    alt="Villa renovation process in Dubai"
-    fill
-    className="object-cover"
-    sizes="(max-width: 1024px) 100vw, 50vw"
-  />
-</div>
-
-          <div className="w-full lg:w-1/2 lg:text-left">
-            <h2 className={`${H2} mb-4 text-2xl`}>Our Renovation Process</h2>
-
-            <p className="mb-6 font-play text-sm text-white sm:text-base">
-              Six stages, from the first call to final handover, for full-scope
-              renovations. Standard-scope projects wrap in{" "}
-              <b className="text-[#caa193]">3–4 months</b>; large or full-scope
-              projects run <b className="text-[#caa193]">6–8 months</b>. A single
-              room or small partial job usually skips the longer design and
-              approval stages and completes in about{" "}
-              <b className="text-[#caa193]">1–6 weeks</b>.
-            </p>
-
-            <ol className="list-none space-y-5 text-left">
-              {processStages.map((stage) => (
-                <li key={stage.title}>
-                  <h3 className="mb-1 font-conthrax text-sm text-[#caa193]">{stage.title}</h3>
-                  <p className="font-play text-sm leading-relaxed text-white/80">
-                    {stage.duration && (
-                      <>
-                        <b className="text-white">({stage.duration})</b> —{" "}
-                      </>
-                    )}
-                    {stage.text}
-                  </p>
-                </li>
-              ))}
-            </ol>
-
-            <p className="mt-6 font-play text-xs leading-relaxed text-white/60">
-              *Individual stage durations may overlap, so they should not be added
-              together to calculate the total project duration.
-            </p>
-          </div>
-        </section>
-
-        {/* ================= RENOVATION COST ================= */}
-        <section>
-          <h2 className={`${H2} mb-4 p-5 text-center text-2xl`}>Renovation Cost in Dubai</h2>
-
-          <div className={`${BOX} p-5 sm:p-8`}>
-            <div className="flex flex-col items-start gap-10 lg:flex-row">
-              <div className="w-full overflow-x-auto lg:w-1/2">
-                <p className="mb-5 font-play leading-relaxed text-white/80">
-                  Renovation cost in Dubai depends on property type, size, scope,
-                  and material grade. As a general guide to current market rates:
-                </p>
-
-                <table className="w-full border-collapse text-left font-play text-sm">
-                  <thead>
-                    <tr className="border-b border-[#caa193]/20">
-                      <th scope="col" className="py-3 pr-4 text-left font-conthrax text-[#caa193]">
-                        Scope
-                      </th>
-                      <th scope="col" className="py-3 text-left font-conthrax text-[#caa193]">
-                        Typical Range (AED)
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-white/80">
-                    {costRows.map(([scope, range], i) => (
-                      <tr
-                        key={scope}
-                        className={i < costRows.length - 1 ? "border-b border-[#caa193]/10" : undefined}
-                      >
-                        <th scope="row" className="py-3 pr-4 text-left font-normal">
-                          {scope}
-                        </th>
-                        <td className="whitespace-nowrap py-3">{range}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="w-full text-left lg:w-1/2">
-                <p className="font-play text-sm leading-relaxed text-white sm:text-base">
-                  These are a starting reference, not a quote, the real number
-                  moves with the property&apos;s size, material grade, and any
-                  building-specific requirements. See each service page for
-                  detailed cost breakdowns.
-                </p>
-
-                <p className="mt-5 font-play text-sm leading-relaxed text-white sm:text-base">
-                  Your itemized quote covers design, materials, labor, and project
-                  management; furniture, appliances, and any NOC fees are confirmed
-                  separately at the site visit.
-                </p>
-
-                <div className="relative mt-6 h-56 w-full overflow-hidden">
-                  <Image
-                    src="/images/renovation-cost-dubai-luxury-interior.webp"
-                    alt="Luxury interior renovation in Dubai"
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= WHY CHOOSE WE DO ================= */}
-        <section className="mt-10 py-5 text-center">
-          <h2 className={`${H2} mb-4 text-2xl`}>Why Choose WE DO for Renovation in Dubai</h2>
-          <p className="mx-auto max-w-6xl py-2 font-play text-sm text-white sm:text-base md:mt-4 md:py-6">
-            As a renovation contractor in Dubai working across villas, apartments,
-            and offices, WE DO runs projects through one design and build team. One
-            contract, one point of contact, no tender gap between the company that
-            draws the design and the one that builds it. Fit-out is delivered by
-            our own crews rather than subcontracted out, and joinery is made in our
-            own Dubai factory to your drawings, not adapted from a catalogue.
-          </p>
-        </section>
-
-        <RenovationCta />
-
-        {/* ================= RENOVATION TRENDS ================= */}
-        <section className={`${BOX} mt-10 p-5 sm:p-6`}>
-          <h2 className={`${H2} mb-4 text-2xl`}>Renovation Trends in Dubai</h2>
-          <ul className="list-inside list-disc space-y-2 font-play text-white/80">
-            {trends.map((t) => (
-           <li key={t.id}>
-                <strong>{t.title} -</strong> {t.text}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* ================= TESTIMONIALS ================= */}
-        <section>
-          <h2 className={`${H2} mb-8 p-5 text-center text-xl sm:text-2xl`}>
-            What Our Clients Say
-          </h2>
-
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {testimonials.map((t) => (
-              <figure
-                key={t.name}
-                className="rounded-lg border border-[#caa193]/20 bg-[#111] p-5 sm:p-6"
-              >
-                <div
-                  aria-hidden="true"
-                  className="mb-2 font-conthrax text-2xl leading-none text-[#caa193]"
-                >
-                  “
-                </div>
-                <blockquote className="mb-4 font-play text-xs leading-relaxed text-white/80 sm:text-sm">
-                  <p>{t.quote}</p>
-                </blockquote>
-                <figcaption className="border-t border-[#caa193]/10 pt-3">
-                  <p className="font-conthrax text-xs text-[#b98877]">{t.name}</p>
-                  <p className="mt-1 font-play text-xs text-white/60">{t.location}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
-        <SectionCta />
-
-        {/* ================= FAQ ================= */}
-        <section className="py-12 sm:py-16">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-4 lg:gap-10">
-            <div className="lg:sticky lg:top-24 lg:col-span-1">
-              <div className="relative h-[300px] overflow-hidden rounded-lg border border-[#caa193]/20 sm:h-[400px] lg:h-[600px]">
-                <Image
-                  src="/images/villa-renovation-interior-dubai.webp"
-                  alt="Villa renovation interior in Dubai"
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 25vw"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"
-                />
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <p className="mb-2 font-conthrax text-[9px] uppercase tracking-[2px] text-[#caa193]">
-                    WE DO Interior Design &amp; Fit-Out
-                  </p>
-                  <p className="font-conthrax text-sm leading-tight text-white">
-                    Renovation Designed Around Your Property
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="font-play text-sm leading-relaxed text-white lg:col-span-3">
-              <h2 className={`${H2} mb-6 text-2xl sm:text-3xl`}>Frequently Asked Questions</h2>
-
-              <div className="space-y-1">
-                {faqs.map((f, i) => (
-                  <div key={f.q}>
-                    <h3 className="py-4 font-conthrax leading-tight text-[#b98877]">
-                      {i + 1}- {f.q}
-                    </h3>
-                    <p>{f.a}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+        <span className="absolute left-3 top-3 rounded bg-[#caa193] px-3 py-1 text-xs uppercase text-black">After</span>
+        <span className="absolute right-3 top-3 rounded bg-black/80 px-3 py-1 text-xs uppercase">Before</span>
+        <div className="absolute inset-y-0 w-px bg-white" style={{left:position+"%"}}>
+          <span className="absolute top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-xl text-black">↔</span>
+        </div>
+        <input type="range" min="0" max="100" value={position} aria-label="Percentage of after image visible" onChange={e=>setPosition(Number(e.target.value))} className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"/>
+      </>}
+    </div>
+    {ready&&<label className="mt-3 hidden items-center gap-3 lg:flex">Compare<input className="flex-1 accent-[#caa193]" type="range" value={position} onChange={e=>setPosition(Number(e.target.value))}/></label>}
+    <div className="mt-4 flex flex-wrap justify-between gap-2"><h3 className="text-white">{p.title}</h3><p>{p.detail}</p><Link className={accent} href={p.href}>View project →</Link></div>
+  </Block>;
+}
+function Guide() {
+  const [tab,setTab]=useState(0);
+  const names=[["Renovation","Fit-Out"],["Cosmetic","Structural"],["Who","What to check"]][tab];
+  const rows=[fitOutRows,structuralRows,approvals.map((a,i)=>[["Location","Jurisdiction","Fire safety","Community"][i],...a.split(" — ")])][tab];
+  return <Block id="renovation-guide">
+    <Title tag="Know before you start" title="Before You Renovate in Dubai: Scope, Permits and Approvals" short="Before You Renovate: Scope, Permits and Approvals"/>
+    <Choices name="Renovation guide" names={["Renovation vs Fit-Out","Cosmetic vs Structural","Approvals"]} value={tab} onChange={setTab}/>
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_2fr] lg:gap-10">
+      <div><p>{["Fit-out quotes can leave out structural work. Renovation quotes may include fit-out you don’t need. When you need both, we run the work as one project with one contact.","A change of finishes and a change to the structure call for different plans. We check the drawings and scope before pricing.","The approval route depends on the property, building rules and scope. We check which submissions apply before work begins."][tab]}</p>
+        <p className="mt-5 hidden lg:block">Not sure which applies? <a className={accent} href={visit}>Book a free site visit →</a></p></div>
+      <table className="hidden w-full table-fixed text-left lg:table">
+        <thead className={label+" bg-[#1c1c1c]"}><tr>{["Factor",...names].map(t=><th className="p-3 first:w-1/4" key={t}>{t}</th>)}</tr></thead>
+        <tbody>{rows.map(([factor,a,b])=><tr className="border-b border-white/10 align-top" key={factor}><th className="p-3 text-white">{factor}</th><td className="p-3">{a}</td><td className="p-3">{b}</td></tr>)}</tbody>
+      </table>
+      <div className="min-w-0 lg:hidden"><Rail key={tab} name="Guide cards" items={rows.map(([factor,...values])=>
+        <article className={box+" h-full p-5"} key={factor}><h3 className={sub}>{factor}</h3>{values.map((v,i)=><div key={i} className="mt-4"><p className={label+" mb-1"}>{names[i]}</p>{v}</div>)}</article>)}/></div>
+    </div>
+  </Block>;
+}
+function Process() {
+  const [active,set]=useState(0);
+  const duration=i=>processStages[i].duration?.split(",")[0]||(i===0?"Free":"Final");
+  function detail(i) {
+    const stage=processStages[i];
+    return <article key={stage.title} className={box+" flex h-full flex-col gap-4 p-5 lg:grid lg:grid-cols-[2fr_1fr_auto] lg:items-center lg:p-7"}>
+      <div><p className={label}>Stage {i+1} · {duration(i)}</p><h3 className={sub+" my-3"}>{stage.title.slice(3)}</h3>{stage.text}</div>
+      <div className="mt-auto border-t border-white/10 pt-3 lg:mt-0 lg:border-0 lg:pt-0"><span className={label+" mr-2 lg:mb-2 lg:block"}>You receive</span>{stageResults[i]}</div>
+      <a className={solid+" hidden lg:inline-flex"} href={visit}>Start with a Free Site Visit</a>
+    </article>;
+  }
+  return <Block id="renovation-process">
+    <div className={split}><Title tag="Our renovation process" title="Our Renovation Process: Six Stages From Site Visit to Handover" short="Our Renovation Process in Six Stages"/>
+      <p className="hidden lg:block">Six stages, with approvals running alongside design. Durations are typical for Dubai renovations.</p></div>
+    <p className="my-5 text-[#caa193]">1–6 weeks · small job　 3–4 months · standard　 6–8 months · full scope</p>
+    <div className="hidden lg:block">
+      <div className="mb-6 grid grid-cols-6">{processStages.map((s,i)=><button type="button" aria-pressed={active===i} key={s.title} onClick={()=>set(i)} className="relative flex flex-col items-start text-left">
+        {i<5&&<span className="absolute left-10 right-0 top-5 h-px bg-white/20"/>}
+        <span className={"grid h-10 w-10 place-items-center rounded-full border "+(active===i?"border-[#caa193] bg-[#caa193] text-black":"border-white/25")}>{i+1}</span>
+        <span className={"my-2 pr-3 "+(active===i?"text-[#caa193]":"text-white")}>{s.title.slice(3)}</span><span className="text-xs text-white/60">{duration(i)}</span>
+      </button>)}</div><div aria-live="polite">{detail(active)}</div>
+    </div>
+    <div className="lg:hidden"><Rail steps name="Process stage" items={processStages.map((_,i)=>detail(i))}/><a href={visit} className={solid+" mt-4 w-full"}>Start with a Free Site Visit</a></div>
+  </Block>;
+}
+function Costs() {
+  const [group,set]=useState(1);
+  return <Block id="renovation-cost">
+    <Title tag="Renovation cost in Dubai" title="Renovation Cost in Dubai">
+      <span className="hidden lg:inline">Renovation cost in Dubai depends on the property type, size, scope and material grade. These ranges in AED are a reference, not a quote. The itemized quote follows the site visit.</span>
+      <span className="lg:hidden">Typical renovation costs in Dubai, in AED. A reference, not a quote.</span>
+    </Title>
+    <div className="grid grid-cols-1 gap-6 lg:mt-7 lg:grid-cols-[1.65fr_1fr] lg:gap-10">
+      <div className="min-w-0"><div className="lg:hidden"><Choices names={["Rooms","Whole homes","Offices"]} name="Price category" value={group} onChange={set}/></div>
+        <table className="w-full text-left"><thead className={label+" hidden bg-[#1c1c1c] lg:table-header-group"}><tr><th className="p-3">Scope</th><th className="p-3 text-right">Typical range (AED)</th></tr></thead>
+          <tbody>{costRows.map(([scope,range],i)=><tr key={scope} className={"border-b border-white/10 "+(group===(i<2?0:i<5?1:2)?"":"hidden lg:table-row")}>
+            <th className="py-4 pr-3 font-normal lg:pl-3">{scope}</th><td className="whitespace-nowrap text-right text-[#caa193] lg:pr-3">{range}</td></tr>)}</tbody>
+        </table>
       </div>
-    </section>
-  );
+      <aside className={box+" flex flex-col gap-4 p-6"}>
+        <h3 className={sub+" hidden lg:block"}>Get an itemized quote for your property</h3>
+        <p>＋ Design, materials, labour and project management</p><p className="hidden lg:block">＋ Itemized, line by line, after the site visit</p>
+        <p>− Furniture, appliances and NOC fees confirmed separately</p>
+        <a href={visit} className={solid}><span className="lg:hidden">Get an Itemized Quote</span><span className="hidden lg:block">Book Your Free Site Visit</span></a>
+        {site.costGuide&&<Link href={site.costGuide} className={accent}>Read the full renovation cost guide →</Link>}
+      </aside>
+    </div>
+  </Block>;
+}
+function Why() {
+  return <Block id="renovation-team">
+    <div className="grid items-start gap-6 lg:grid-cols-[.85fr_1.15fr] lg:gap-10">
+      <div><Title tag="Why WE DO" title="Why Choose WE DO as Your Renovation Company in Dubai" short="Why Choose WE DO as Your Renovation Company">
+        WE DO is a Dubai renovation and interior design company founded in 2015. Design, approvals, fit-out crews and a joinery factory in Jebel Ali Industrial 1 work under one contract.
+      </Title><Photo shape="mt-5 aspect-[16/9]" src={villa} alt="Luxury villa renovation in Dubai"/></div>
+      <Rail name="Why WE DO" grid="lg:grid-cols-2" items={benefits.map(([Icon,title,body,foot,url])=>
+        <Link href={url} key={title} className={box+" flex h-full flex-col gap-3 p-5 hover:border-[#caa193]"}><Icon className="text-2xl text-[#caa193]"/><h3 className={sub}>{title}</h3><p className="flex-1">{body}</p><p className="border-t border-white/10 pt-3 text-xs text-[#caa193]">{foot}</p></Link>)}/>
+    </div><Banner/>
+  </Block>;
+}
+function Reviews() {
+  return <Block id="renovation-reviews">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><Title tag="Client reviews" title="Renovation Client Reviews"/>
+      <a href={site.google} target="_blank" rel="noopener noreferrer" className={accent+" flex items-center gap-2"}>
+        {site.rating&&<><FaStar/>{site.rating}</>}{site.reviewCount||""} Google reviews →</a>
+    </div>
+    <Rail name="Client reviews" grid={testimonials.length===2?"lg:grid-cols-2":"lg:grid-cols-3"} items={testimonials.map(t=>
+      <figure key={t.name} className={box+" flex h-full flex-col p-6"}>
+        <span aria-hidden="true" className="text-4xl text-[#caa193]">“</span><blockquote className="flex-1">{t.quote}</blockquote>
+        <figcaption className="mt-5 flex items-center gap-3 border-t border-white/10 pt-4">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-[#caa193]/10 text-[#caa193]">{t.name.split(" ").map(w=>w[0]).join("")}</span>
+          <div><p className="text-white">{t.name}</p><p className="text-xs text-white/60">{t.location} · Villa renovation</p></div>
+        </figcaption>
+      </figure>)}/>
+  </Block>;
+}
+function Communities(){
+  return <Block id="renovation-areas"><div className={split}>
+    <div className="lg:order-last"><Title tag="Where we work" title="Renovation Across Dubai Communities">Each Dubai community has its own developer rules, working hours and NOC route, from Emaar’s Dubai Hills Estate to Nakheel’s Palm Jumeirah.</Title>
+      <ul className="mt-5 flex flex-wrap gap-2">{areas.map(a=><li className="rounded-full border border-white/20 px-3 py-2 text-xs" key={a}>{a==="Jumeirah"?<Link href="/home-renovation-jumeirah-dubai" className={accent}>{a}</Link>:a}</li>)}</ul>
+    </div>
+    {site.areaMap?<Photo src={site.areaMap} alt="Dubai communities served by WE DO"/>:
+    <div className={box+" overflow-hidden"}>
+      <svg viewBox="0 0 500 310" role="img" aria-label="Illustrative Dubai service areas, approximate locations" className="w-full">
+        <path fill="#caa193" opacity=".08" d="M0 0H500L370 40 265 95 210 113 180 145 120 170 0 263Z"/>
+        <g fill="none" stroke="#caa193" strokeWidth="1" opacity=".45">
+          <path d="M0 263L120 170 180 145 210 113 265 95 370 40 500 0M0 292L175 166 360 74 500 32M66 310L220 209 390 133 500 106M144 310L300 250 500 180M110 310L159 179 108 109M320 310L273 186 250 126M462 310L410 126 382 68"/>
+          <path d="M70 135Q88 78 145 87M80 130L114 116 138 92M91 145L119 125 150 108"/>
+        </g>
+        {[[162,222],[363,155],[112,114],[298,203],[263,271],[297,88],[360,240],[381,88],[365,106],[98,209],[124,220],[403,69]].map(([x,y],i)=><g key={i}><title>{areas[i]}</title><circle cx={x} cy={y} r="10" fill="#a0624d" opacity=".3"/><circle cx={x} cy={y} r="4" fill="#caa193"/></g>)}
+        <g fill="#ddd" fontSize="13" className="font-play"><text x="31" y="83">Palm Jumeirah</text><text x="14" y="194">Dubai Marina</text><text x="375" y="125">Business Bay</text><text x="306" y="206">Dubai Hills</text></g>
+      </svg>
+      <p className="px-4 pb-3 text-xs text-white/60">Dubai service areas · Illustrative map</p>
+    </div>}
+  </div></Block>;
+}
+function Trends(){
+  return <Block id="renovation-trends">
+    <div className={split+" mb-6"}><Title tag="What we see on site" title="Renovation Trends in Dubai: What We Find on Site" short="Renovation Trends: What We Find on Site"/><p className="hidden lg:block">Four findings that change the scope of a Dubai renovation more often than owners expect.</p></div>
+    <Rail name="Site findings" grid="lg:grid-cols-4" items={findings.map(([Icon,title,text,url])=>
+      <article key={title} className={box+" flex h-full flex-col gap-4 p-5"}><Icon className="text-2xl text-[#caa193]"/><h3 className={sub}>{title}</h3><p className="flex-1">{text}</p><a className={accent} href={url} aria-label={"Read more about "+title}>Read more →</a></article>)}/>
+  </Block>;
+}
+function FAQ(){
+  const [open,set]=useState(0);
+  return <Block id="renovation-faq"><div className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-x-14">
+    <Title tag="FAQ" title="Renovation in Dubai: Frequently Asked Questions"/>
+    <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
+      {faqs.map(([q,a],i)=><div key={q} className="border-b border-white/15">
+        <h3><button type="button" onClick={()=>set(open===i?-1:i)} aria-expanded={open===i} aria-controls={"ren-answer-"+i} className={"flex w-full items-center justify-between gap-4 py-4 text-left text-sm sm:text-base "+(open===i?"text-[#caa193]":"text-white")}>{q}<span aria-hidden="true">{open===i?"−":"+"}</span></button></h3>
+        <p hidden={open!==i} id={"ren-answer-"+i} className="pb-5">{a}</p>
+      </div>)}
+    </div>
+    <aside className={box+" self-start p-5"}><p>Didn’t find your answer? Send your question and a designer will reply.</p><a href={whatsapp} className={btn+" mt-4 w-full border-[#97c38d] text-white"}><FaWhatsapp className="text-[#97c38d]"/>Ask us on WhatsApp</a></aside>
+  </div></Block>;
+}
+
+const fields=[
+  ["Full name","text",true,"name"],
+  ["Mobile number","tel",true,"tel"],
+  ["Email","email",false,"email"],
+  ["Property type",["Villa","Apartment","Penthouse","Office","Retail","Restaurant or cafe","Clinic","Hotel","Other"],true],
+  ["What do you want to renovate?",["Full property","Kitchen","Bathroom","Living areas","Joinery","MEP","Other or unsure"]],
+  ["Area","text",true],
+  ["When do you want to start?",["As soon as possible","Within 1–3 months","In 3–6 months","Later","Just exploring"]],
+];
+function SiteVisit(){
+  function send(e){
+    e.preventDefault();
+    const form=e.currentTarget;
+    const data=new FormData(form);
+    const phone=form.elements.namedItem("Mobile number");
+    const digits=phone.value.replace(/\D/g,"");
+    if(digits.length<7||digits.length>15||!/^[+]?[0-9 ().-]+$/.test(phone.value.trim())){
+      phone.setCustomValidity("Please enter a valid phone number with 7 to 15 digits.");
+      phone.reportValidity();
+      return;
+    }
+    const lines=Array.from(data).filter(([,v])=>v.trim()).map(([k,v])=>k+": "+v.trim());
+    window.location.assign(whatsapp+"?text="+encodeURIComponent(["Hello WE DO, I’d like to request a free renovation site visit.",...lines].join("\n")));
+  }
+  const field="mt-2 block min-h-11 w-full rounded-sm border border-white/20 bg-[#191919] p-3 text-base text-white focus:border-[#caa193] lg:text-sm";
+  return <Block id="renovation-site-visit">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.7fr_1fr] lg:gap-14">
+      <div><Title tag="Start your project" title="Book a Free Renovation Site Visit in Dubai" short="Book a Free Renovation Site Visit">
+        <span className="hidden lg:inline">A designer visits, measures and lists the scope. You get an itemized quote once you decide to go ahead.</span>
+        <span className="lg:hidden">Book your free site visit.</span>
+      </Title>
+      <form onSubmit={send} className="mt-6 grid gap-4 sm:grid-cols-2">
+        {fields.map(([name,type,required,auto])=><label key={name} className="block min-w-0 text-xs">{name}{required?" *":""}
+          {Array.isArray(type)?<select className={field} name={name} required={required} defaultValue="">
+            <option value="">Select</option>{type.map(v=><option key={v}>{v}</option>)}
+          </select>:<input className={field} name={name} type={type} autoComplete={auto} required={required} maxLength={type==="tel"?25:120} pattern={type==="text"?".*\\S.*":undefined} list={name==="Area"?"ren-areas":undefined} onInput={e=>e.currentTarget.setCustomValidity("")}/>}
+        </label>)}
+        <datalist id="ren-areas">{areas.map(a=><option key={a} value={a}/>)}</datalist>
+        <label className="block text-xs sm:col-span-2">Tell us about your property (optional)<textarea name="Property details" maxLength={600} rows={3} className={field}/></label>
+        <label className="flex items-center gap-2 sm:col-span-2"><input type="checkbox" name="Contact me on WhatsApp" value="Yes" className="h-4 w-4 accent-[#caa193]"/>Contact me on WhatsApp</label>
+        <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
+          <button type="submit" className={solid+" shrink-0"}>Book My Free Site Visit</button>
+          <p className="text-xs text-gray-300">Opens WhatsApp with your details. Send the message to request your visit. {site.responseTime}</p>
+        </div>
+      </form></div>
+      <aside className="min-w-0">
+        <a href={maps} target="_blank" rel="noopener noreferrer" className="group mb-3 block">
+          {site.officeMap?<Photo src={site.officeMap} alt="WE DO location in Jebel Ali"/>:
+          <div className={box+" hidden aspect-[2/1] flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#1c1c1c] to-black lg:flex"}><FiMapPin size={34} className="text-[#caa193]"/><span className={sub}>Jebel Ali Industrial 1</span></div>}
+          <span className={accent+" mt-2 block"}>Open in Google Maps →</span>
+        </a>
+        <dl>{[
+          ["Call","+971 58 807 5603","tel:+971588075603"],
+          ["WhatsApp","Chat now →",whatsapp],
+          ["Email","info@wedointerior.ae","mailto:info@wedointerior.ae"],
+          ["Address","X4RG+39W, Jebel Ali Industrial 1, Dubai, UAE",maps],
+          ["Hours",site.hours],
+        ].filter(([,v])=>v).map(([k,v,url])=><div key={k} className="flex justify-between gap-4 border-b border-white/10 py-4"><dt>{k}</dt><dd className="text-right">{url?<a className={accent} href={url}>{v}</a>:v}</dd></div>)}</dl>
+      </aside>
+    </div>
+  </Block>;
+}
+function Social(){
+  return <Block id="renovation-instagram">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
+      <Title tag="Follow us" title="Dubai Renovations on Instagram">Site progress, before-and-after reveals and finished renovations from our projects across Dubai.</Title>
+      <div className="min-w-0 lg:col-span-2">
+        <Rail name="Instagram projects" arrows width="basis-[65%] sm:basis-[55%]" grid="lg:grid-cols-5" items={reels.map(([text,src,url])=>
+          <a href={url||site.instagram} target="_blank" rel="noopener noreferrer" key={text} className="group block">
+            <div className="relative"><Photo src={src} shape="aspect-[9/15]" sizes="(min-width:1024px) 20vw, 65vw"/>
+              <span className="absolute inset-0 grid place-items-center rounded-md bg-black/20 text-3xl text-white">{url?<FiPlayCircle/>:<FaInstagram/>}</span>
+            </div><p className="mt-2 text-xs text-white">{text}</p>
+          </a>)}/>
+      </div>
+      <a className={outline+" lg:col-start-2 lg:row-start-1"} href={site.instagram} target="_blank" rel="noopener noreferrer"><FaInstagram/>Follow @we.do.uae</a>
+    </div>
+  </Block>;
+}
+
+export default function Body(){
+  return <div className="bg-black font-play text-[12px] leading-relaxed text-gray-300 sm:text-sm [&_a:focus-visible]:outline-[#caa193] [&_button:focus-visible]:outline-[#caa193]">
+    <ul aria-label="WE DO credentials" className="mx-auto flex max-w-7xl snap-x overflow-x-auto divide-x divide-white/10 border-y border-white/10 bg-[#181818] px-4 [scrollbar-width:none] lg:grid lg:grid-cols-5 lg:px-8">
+      {credentials.map(([value,long,short])=><li key={value} className="flex min-w-0 shrink-0 basis-[40%] snap-start flex-col justify-center px-4 py-6 sm:basis-[28%]">
+        <strong className="font-conthrax text-xs font-normal text-[#caa193] lg:text-sm">{value}</strong>
+        <span className="mt-2 text-[11px] lg:hidden">{short}</span><span className="mt-2 hidden text-xs lg:block">{long}</span>
+      </li>)}
+    </ul>
+    <Services/>
+    <Projects/>
+    <Comparison/>
+    <Guide/>
+    <Process/>
+    <Costs/>
+    <Why/>
+    <Reviews/>
+    <Communities/>
+    <Trends/>
+    <FAQ/>
+    <SiteVisit/>
+    <Social/>
+    <Block id="renovation-related">
+      <Title tag="Related services" title="Related Services: Fit-Out, Interior Design and Joinery" short="Related Services: Fit-Out, Design and Joinery"/>
+      <div className="mt-6"><Rail name="Related services" grid="lg:grid-cols-4" width="basis-[65%] sm:basis-[55%]" items={related.map(([title,url,src])=>
+        <Link key={url} href={url} className="group block"><Photo src={src}/><h3 className="mt-3 flex justify-between text-white">{title}<span className={accent}>→</span></h3></Link>)}/></div>
+    </Block>
+  </div>;
 }
