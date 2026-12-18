@@ -3,6 +3,9 @@
 import Image from "next/image";
 import React from "react";
 
+// Set to true to restore the heading, paragraph and all four features.
+const showWhyChoose = false;
+
 const trustItems = [
   {
     value: "2015",
@@ -190,7 +193,7 @@ const AboutSection = () => {
           lg:bg-[url('/images/desktop-wire.svg')]
         "
       >
-        {/* Arrow */}
+        {/* Arrow 
         <div className="flex py-4 justify-center">
           <Image
             src="/images/sec-dvd.webp"
@@ -199,94 +202,98 @@ const AboutSection = () => {
             height={80}
             className="h-auto w-32 sm:w-64"
           />
-        </div>
+        </div>*/}
 
-        {/* Why Choose WEDO */}
-        <div className="text-center mb-0 md:mb-5">
-          <h2
-            className="
-              text-[12px]
-              sm:text-xl
-              text-white
-              tracking-widest
-              font-conthrax
-              py-0
-              md:py-5
-            "
-          >
-            WHY CHOOSE WE DO INTERIOR DESIGN COMPANY?
-          </h2>
-
-          <p
-            className="
-              max-w-6xl
-              mx-auto
-              mt-0
-              text-[12px]
-              sm:text-base
-              text-gray-300
-              py-2
-              md:py-6
-              font-play
-              text-justify
-              [text-justify:inter-word]
-              [word-spacing:0]
-            "
-          >
-            There is no shortage of interior design companies in Dubai. When a
-            project slips past its budget or its handover date, the cause is
-            usually the gap between the company that drew the design and the
-            contractor who built it. We built WE DO to close that gap. Design,
-            joinery, fit-out and approvals all sit inside one company, under
-            one project manager, so there is never a question about who owns
-            the result.
-          </p>
-        </div>
-
-        {/* Features */}
-        <div
-          className="
-            grid
-            grid-cols-1
-            md:grid-cols-2
-            lg:grid-cols-4
-            gap-10
-            text-sm
-            sm:text-base
-            mt-10
-            mb-6
-            sm:mb-0
-          "
-        >
-          {features.map((feature, index) => (
-            <div key={index} className="space-y-3 px-2 text-start">
-              <h3
+        {showWhyChoose && (
+          <>
+            {/* Why Choose WEDO */}
+            <div className="text-center mb-0 md:mb-5">
+              <h2
                 className="
-                  text-[#caa193]
                   text-[12px]
+                  sm:text-xl
+                  text-white
+                  tracking-widest
                   font-conthrax
-                  uppercase
-                  tracking-wide
+                  py-0
+                  md:py-5
                 "
               >
-                {feature.title}
-              </h3>
+                WHY CHOOSE WE DO INTERIOR DESIGN COMPANY?
+              </h2>
 
               <p
                 className="
-                  text-white
-                  text-[10px]
-                  sm:text-sm
-                  leading-relaxed
+                  max-w-6xl
+                  mx-auto
+                  mt-0
+                  text-[12px]
+                  sm:text-base
+                  text-gray-300
+                  py-2
+                  md:py-6
                   font-play
-                  text-left
+                  text-justify
+                  [text-justify:inter-word]
+                  [word-spacing:0]
                 "
               >
-                {feature.description}
+                There is no shortage of interior design companies in Dubai. When a
+                project slips past its budget or its handover date, the cause is
+                usually the gap between the company that drew the design and the
+                contractor who built it. We built WE DO to close that gap. Design,
+                joinery, fit-out and approvals all sit inside one company, under
+                one project manager, so there is never a question about who owns
+                the result.
               </p>
             </div>
-          ))}
-        </div>
+
+            {/* Features */}
+            <div
+              className="
+                grid
+                grid-cols-1
+                md:grid-cols-2
+                lg:grid-cols-4
+                gap-10
+                text-sm
+                sm:text-base
+                mt-10
+                mb-6
+                sm:mb-0
+              "
+            >
+              {features.map((feature, index) => (
+                <div key={index} className="space-y-3 px-2 text-start">
+                  <h3
+                    className="
+                      text-[#caa193]
+                      text-[12px]
+                      font-conthrax
+                      uppercase
+                      tracking-wide
+                    "
+                  >
+                    {feature.title}
+                  </h3>
+
+                  <p
+                    className="
+                      text-white
+                      text-[10px]
+                      sm:text-sm
+                      leading-relaxed
+                      font-play
+                      text-left
+                    "
+                  >
+                    {feature.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

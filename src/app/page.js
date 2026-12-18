@@ -40,12 +40,17 @@ export default function Home() {
         <WhatsAppButton />
         <HeroSection />
         <AboutSection />
-        <OurWork />
-        <Features />
-        <Services />
         <AreasWeServe />
-        <Blogs />
+        <OurWork />
+        <Services />
         <Testimonials />
+        
+        
+        <Features />
+        
+        
+        <Blogs />
+        
          <FAQ />
          <div className="bg-[#f5ede5]">
           <ContactForm />

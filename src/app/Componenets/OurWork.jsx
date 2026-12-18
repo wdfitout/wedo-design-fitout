@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
-import { FaWhatsapp } from "react-icons/fa";
+import { FiAward, FiFileText } from "react-icons/fi";
+import { FaGoogle, FaStar, FaWhatsapp } from "react-icons/fa";
 
 // Add your project image paths (relative to /public), individual page URLs,
 // and optional MP4 video paths here. Empty fields have safe fallbacks.
@@ -103,6 +104,81 @@ const WHATSAPP_URL = "https://wa.me/971588075603";
 
 const galleryButtonClass =
   "items-center justify-center border border-[#caa193] rounded-sm px-6 py-3 text-[12px] sm:text-sm font-play text-white hover:bg-[#caa193] hover:text-[#121212] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#caa193]";
+
+// Update these values from your Google Business Profile.
+// Leave numbers null to show a neutral link without a rating claim.
+const googleReviews = {
+  rating: null,
+  count: null,
+  href: "https://www.google.com/maps/search/?api=1&query=WE+DO+Interior+Design+and+Fit-Out+Jebel+Ali+Dubai",
+};
+
+function TrustBar() {
+  const { rating, count } = googleReviews;
+  const rated = Number.isFinite(rating) && rating > 0 && rating <= 5;
+  const items = [
+    {
+      icon: <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-current"><FaGoogle size={13} /></span>,
+      title: rated ? `${rating.toFixed(1)} on Google` : "126 Google Reviews",
+      detail: Number.isInteger(count) && count > 0
+        ? `${count.toLocaleString("en-US")} Google reviews`
+        : "Find WE DO on Google Maps",
+      href: googleReviews.href,
+      external: true,
+    },
+    {
+      icon: <FiAward size={26} />,
+      title: "Luxury Lifestyle Awards 2026",
+      detail: <>Best Luxury Residential Renovation<span className="hidden lg:inline"> Interior Design</span></>,
+      href: projects.find((project) => project.id === "il-primo")?.href || GALLERY_URL,
+    },
+    {
+      icon: <FiFileText size={25} />,
+      title: "Approvals handled for you",
+      detail: <><span className="lg:hidden">DM</span><span className="hidden lg:inline">Dubai Municipality</span> · Civil Defence · Emaar · Damac</>,
+      href: "/about-us",
+    },
+  ];
+
+  return (
+    <nav
+      aria-label="Reviews, awards and approvals"
+      className="mt-7 grid grid-cols-1 divide-y divide-white/10 border-y border-white/10 bg-[#1c1c1c] font-play lg:mt-10 lg:grid-cols-3 lg:divide-x lg:divide-y-0"
+    >
+      {items.map((item) => (
+        <Link
+          key={item.title}
+          href={item.href}
+          target={item.external ? "_blank" : undefined}
+          rel={item.external ? "noopener noreferrer" : undefined}
+          className="group flex min-w-0 items-center gap-3 px-3 py-5 transition-colors hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#caa193] sm:px-6 lg:px-4 xl:gap-4 xl:px-7"
+        >
+          <span aria-hidden="true" className="flex w-7 shrink-0 justify-center text-[#caa193]">
+            {item.icon}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold leading-snug text-white sm:text-sm lg:text-[13px] xl:text-sm">
+              {item.external && rated && (
+                <span aria-hidden="true" className="relative inline-flex text-white/20">
+                  {[0, 1, 2, 3, 4].map(i => <FaStar key={i} size={12} />)}
+                  <span className="absolute inset-y-0 left-0 flex overflow-hidden text-[#caa193]" style={{ width: `${rating * 20}%` }}>
+                    {[0, 1, 2, 3, 4].map(i => <FaStar key={i} size={12} className="shrink-0" />)}
+                  </span>
+                </span>
+              )}
+              {item.title}
+            </span>
+            <span className="mt-1 block text-[12px] leading-relaxed text-gray-300 lg:text-[11px] xl:text-xs">
+              {item.detail}
+              <span aria-hidden="true" className="hidden text-[#caa193] lg:inline"> →</span>
+            </span>
+          </span>
+          <span aria-hidden="true" className="shrink-0 text-lg text-[#caa193] lg:hidden">→</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 function ProjectCard({ project, onPlay }) {
   const href = project.href || GALLERY_URL;
@@ -349,6 +425,8 @@ const OurWork = () => {
             </a>
           </div>
         </div>
+
+        <TrustBar />
       </div>
 
       {/* Optional project video modal; native Escape and focus handling */}
